@@ -1,185 +1,685 @@
-<!-- ... existing code ... -->
-  <!-- Lienzo para partículas flotantes (corazones, estrellitas y copos pastel) -->
-  <canvas id="kawaii-particles"></canvas>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento · Nuestro Diciembre Juntos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pastel-top: #FFF5F8;
+      --bg-pastel-mid: #FFE8F0;
+      --bg-pastel-bottom: #FADCE6;
+      --rose-deep: #9D2A54;
+      --rose-accent: #E05780;
+      --rose-soft: #F9B8CE;
+      --gold-warm: #D49B35;
+      --cream-card: #FFFDF9;
+    }
 
-  <!-- Contenedor Principal -->
-  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-<!-- ... existing code ... -->
-      <!-- Mensaje especial con contador regresivo en tiempo real -->
-      <div id="countdown-notice" class="mt-5 p-4 rounded-2xl bg-white/90 border-2 border-pastel-400/70 text-pastel-900 text-sm max-w-lg mx-auto shadow-md backdrop-blur-sm">
-        <p id="countdown-heading" class="font-serif text-base text-pastel-700 font-bold mb-1">¡La magia está por comenzar! 🎀✨</p>
-        <p id="countdown-text" class="text-pastel-800 text-xs sm:text-sm font-semibold tracking-wide"></p>
-      </div>
-    </header>
-<!-- ... existing code ... -->
-    <!-- Pie de página romántico (Producción limpia sin controles de prueba) -->
-    <footer class="mt-14 pt-8 border-t border-pastel-400/40 text-center text-pastel-800/75 text-xs space-y-2">
-      <p class="font-serif italic text-base sm:text-lg text-pastel-800">
-        Hecho con todo mi corazón para la niña más linda 💕
-      </p>
-      <p class="text-[11px] font-medium text-pastel-700/70">
-        24 días • 24 sorpresas • Nuestro diciembre juntos ✨
-      </p>
-    </footer>
-  </div>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(160deg, var(--bg-pastel-top) 0%, var(--bg-pastel-mid) 52%, var(--bg-pastel-bottom) 100%);
+      color: #4A192C;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-  <!-- Toast / Notificación amigable para casillas bloqueadas -->
-<!-- ... existing code ... -->
-    // Estado de la aplicación
-    let openedDays = new Set();
-    let redeemedCoupons = new Set();
-    let toastTimeout = null;
-    let countdownInterval = null;
-    let lastRenderedDayKey = "";
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
 
-    /**
-     * Inicialización al cargar la página
-     */
-    document.addEventListener("DOMContentLoaded", () => {
-      loadStorageData();
-      renderCalendar();
-      startRealtimeCountdown();
-      initKawaiiParticles();
-      lucide.createIcons();
-    });
-// ... existing code ... -->
-    /**
-     * Obtiene el estado temporal real del dispositivo
-     */
-    function getEffectiveDateInfo() {
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const month = now.getMonth(); // 11 = Diciembre
-      const day = now.getDate();
+    .kawaii-particle {
+      position: fixed;
+      top: -28px;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatDown linear infinite;
+      user-select: none;
+      filter: drop-shadow(0 2px 4px rgba(224, 87, 128, 0.14));
+    }
 
-      const opcionesFecha = { day: 'numeric', month: 'long' };
-      const fechaTexto = now.toLocaleDateString('es-ES', opcionesFecha);
-
-      if (month === 11) {
-        const maxDay = Math.min(day, 24);
-        // Calcular próximo desbloqueo si aún no llegamos al 24
-        let nextTarget = null;
-        let nextDayNumber = null;
-        if (day < 24) {
-          nextDayNumber = day + 1;
-          nextTarget = new Date(currentYear, 11, nextDayNumber, 0, 0, 0, 0);
-        }
-
-        return {
-          isDecemberOrLater: true,
-          maxUnlockedDay: maxDay,
-          todayDay: day <= 24 ? day : 0,
-          nextTarget,
-          nextDayNumber,
-          displayDate: `Hoy es ${fechaTexto}`
-        };
-      } else {
-        // Si es antes de diciembre (ej. noviembre), apuntar al 1 de diciembre de este año
-        const dec1 = new Date(currentYear, 11, 1, 0, 0, 0, 0);
-        return {
-          isDecemberOrLater: false,
-          maxUnlockedDay: 0,
-          todayDay: 0,
-          nextTarget: dec1,
-          nextDayNumber: 1,
-          displayDate: `Hoy es ${fechaTexto}`
-        };
+    @keyframes floatDown {
+      0% {
+        transform: translateY(-28px) translateX(0px) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.78;
+      }
+      50% {
+        transform: translateY(50vh) translateX(14px) rotate(12deg);
+      }
+      88% {
+        opacity: 0.72;
+      }
+      100% {
+        transform: translateY(105vh) translateX(-12px) rotate(-10deg);
+        opacity: 0;
       }
     }
 
-    /**
-     * Actualiza el contador regresivo segundo a segundo hacia el 1 de diciembre o la siguiente casilla
-     */
-    function startRealtimeCountdown() {
-      const updateTimer = () => {
-        const now = new Date();
-        const dateInfo = getEffectiveDateInfo();
-        const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    .door-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFF7FA 100%);
+      border: 1.5px solid rgba(224, 87, 128, 0.24);
+      box-shadow: 0 8px 22px -6px rgba(157, 42, 84, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
 
-        // Si cambió el día mientras la página estaba abierta (ej. medianoche), volver a renderizar el tablero
-        if (lastRenderedDayKey && lastRenderedDayKey !== dayKey) {
-          renderCalendar();
+    .door-card.unlocked:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 14px 28px -8px rgba(224, 87, 128, 0.28), 0 0 0 2px rgba(249, 184, 206, 0.55);
+      border-color: rgba(224, 87, 128, 0.55);
+    }
+
+    .door-card.opened {
+      background: linear-gradient(145deg, #FFFDF9 0%, #FFEFF5 100%);
+      border-color: rgba(212, 155, 53, 0.55);
+    }
+
+    .door-card.locked {
+      background: linear-gradient(145deg, rgba(255, 250, 252, 0.78) 0%, rgba(252, 228, 237, 0.68) 100%);
+      border-color: rgba(157, 42, 84, 0.14);
+      opacity: 0.86;
+    }
+
+    .day-badge {
+      background: linear-gradient(135deg, #FF8FAB 0%, #E05780 100%);
+      color: #FFFDF9;
+      box-shadow: 0 4px 10px rgba(224, 87, 128, 0.28);
+    }
+
+    .day-badge-locked {
+      background: linear-gradient(135deg, #F3C6D6 0%, #E3A5BC 100%);
+      color: #6E233E;
+    }
+
+    .day-badge-gold {
+      background: linear-gradient(135deg, #F5C76B 0%, #D49B35 100%);
+      color: #4A192C;
+      box-shadow: 0 4px 12px rgba(212, 155, 53, 0.35);
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-spin {
+      animation: spinVinyl 7s linear infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pop {
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .stamp-redeemed {
+      border: 2.5px solid #C83E6B;
+      color: #C83E6B;
+      transform: rotate(-7deg);
+      background: rgba(255, 240, 246, 0.92);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pink-200 selection:text-rose-900">
+
+  <div id="kawaii-particles-container" aria-hidden="true"></div>
+
+  <div id="locked-toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 max-w-[92vw] w-max">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-pink-300/80 shadow-lg text-rose-900 text-xs sm:text-sm font-medium">
+      <span class="text-base">🎀</span>
+      <span id="toast-message">Aún no llega ese día, mi amor.</span>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+
+    <header class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-pink-200/90 shadow-sm text-rose-800 text-xs sm:text-sm font-medium mb-4">
+        <span>🌸</span>
+        <span>Edición Pastel & Kawaii · 1 al 24 de Diciembre</span>
+        <span>✨</span>
+      </div>
+
+      <h1 class="font-serif-display text-4xl sm:text-6xl font-bold tracking-tight text-rose-950 leading-[1.06] mb-3">
+        Nuestro Calendario de Adviento
+      </h1>
+
+      <p class="text-rose-800/85 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+        Cada día guarda un detallito hecho con cariño para ti: ilustraciones tiernas, canciones para dedicarnos, cupones especiales y una sorpresa final.
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+        <div id="current-date-display" class="px-3.5 py-1.5 rounded-full bg-white/85 border border-pink-200 text-rose-900 font-medium shadow-xs">
+          Cargando fecha...
+        </div>
+        <div id="progress-display" class="px-3.5 py-1.5 rounded-full bg-pink-100/90 border border-pink-300/70 text-rose-900 font-semibold shadow-xs">
+          0 / 24 abiertas
+        </div>
+      </div>
+
+      <div id="countdown-notice" class="hidden mt-4 mx-auto max-w-lg rounded-2xl bg-white/90 border border-pink-300/80 px-4 py-3 shadow-sm text-rose-900">
+        <p id="countdown-heading" class="text-xs uppercase tracking-wider font-semibold text-pink-600 mb-0.5">
+          Cuenta regresiva
+        </p>
+        <p id="countdown-text" class="text-sm sm:text-base font-semibold text-rose-950"></p>
+      </div>
+    </header>
+
+    <main id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-5" aria-label="Calendario de adviento de 24 días"></main>
+
+    <footer class="mt-14 pt-6 border-t border-pink-300/45 text-center text-xs text-rose-800/75">
+      <p>Hecho con todo mi corazón para iluminar tu diciembre 🌷</p>
+    </footer>
+  </div>
+
+  <div id="gift-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-rose-950/45 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-card" class="modal-pop relative w-full max-w-lg rounded-3xl bg-[#FFFDF9] border-2 border-pink-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-pink-100 via-rose-50 to-amber-50 border-b border-pink-200/70 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-day-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-pink-500 text-white shadow-xs">Día 1</span>
+          <span id="modal-category-label" class="text-xs font-semibold uppercase tracking-wider text-rose-700">Sorpresa</span>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Cerrar ventana" class="w-8 h-8 rounded-full bg-white/90 hover:bg-pink-100 text-rose-900 flex items-center justify-center border border-pink-200 transition cursor-pointer font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'adviento_pastel_kawaii_v1';
+
+    function myMelodySvg(mood = 'sweet') {
+      const blushColor = '#FF85A8';
+      const hoodColor = mood === 'dreamy' ? '#F8BBD0' : '#FFC2D4';
+      const hoodShadow = '#F29BB7';
+      return `
+        <svg viewBox="0 0 220 190" class="w-44 h-40 mx-auto drop-shadow-sm" role="img" aria-label="Ilustración tierna estilo My Melody">
+          <defs>
+            <linearGradient id="melodyHood" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${hoodColor}" />
+              <stop offset="100%" stop-color="${hoodShadow}" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="110" cy="176" rx="66" ry="9" fill="rgba(224,87,128,0.16)" />
+          <path d="M58 68 C42 20, 74 8, 82 54" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M162 68 C178 20, 146 8, 138 54" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M54 96 C54 52, 166 52, 166 96 C166 134, 144 152, 110 152 C76 152, 54 134, 54 96 Z" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5"/>
+          <ellipse cx="110" cy="106" rx="44" ry="34" fill="#FFFDF9" stroke="#8B3A56" stroke-width="2"/>
+          <circle cx="93" cy="104" r="4.5" fill="#4A192C" />
+          <circle cx="127" cy="104" r="4.5" fill="#4A192C" />
+          <circle cx="91.5" cy="102.5" r="1.5" fill="#FFFFFF" />
+          <circle cx="125.5" cy="102.5" r="1.5" fill="#FFFFFF" />
+          <ellipse cx="79" cy="112" rx="6.5" ry="4" fill="${blushColor}" opacity="0.65" />
+          <ellipse cx="141" cy="112" rx="6.5" ry="4" fill="${blushColor}" opacity="0.65" />
+          <ellipse cx="110" cy="109" rx="4" ry="2.8" fill="#F48FB1" />
+          <path d="M104 115 Q110 120 116 115" fill="none" stroke="#4A192C" stroke-width="2.2" stroke-linecap="round"/>
+          <g transform="translate(142, 62)">
+            <ellipse cx="-8" cy="0" rx="8" ry="5.5" transform="rotate(-18 -8 0)" fill="#FF6B9D" stroke="#8B3A56" stroke-width="1.8"/>
+            <ellipse cx="8" cy="0" rx="8" ry="5.5" transform="rotate(18 8 0)" fill="#FF6B9D" stroke="#8B3A56" stroke-width="1.8"/>
+            <circle cx="0" cy="0" r="4.2" fill="#FFD166" stroke="#8B3A56" stroke-width="1.8"/>
+          </g>
+          <path d="M36 42 L38.5 47.5 L44 50 L38.5 52.5 L36 58 L33.5 52.5 L28 50 L33.5 47.5 Z" fill="#F59E0B" opacity="0.85"/>
+          <path d="M184 124 C184 120, 178 120, 178 125 C178 129, 184 133, 184 133 C184 133, 190 129, 190 125 C190 120, 184 120, 184 124 Z" fill="#FF70A6"/>
+        </svg>
+      `;
+    }
+
+    function instantCameraSvg() {
+      return `
+        <svg viewBox="0 0 260 225" class="w-56 h-48 mx-auto drop-shadow-md" role="img" aria-label="Cámara instantánea rosa pastel con fotografía navideña">
+          <defs>
+            <linearGradient id="camBody" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFC6DA" />
+              <stop offset="100%" stop-color="#F28EB2" />
+            </linearGradient>
+            <linearGradient id="photoSky" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFE6F0" />
+              <stop offset="100%" stop-color="#FFF7E6" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(76, 8)">
+            <rect x="0" y="0" width="108" height="92" rx="6" fill="#FFFDF9" stroke="#9D2A54" stroke-width="2.2"/>
+            <rect x="9" y="9" width="90" height="60" rx="3" fill="url(#photoSky)" stroke="#E5B8C8" stroke-width="1.2"/>
+            <circle cx="80" cy="24" r="8" fill="#FFD166" />
+            <path d="M54 33 C54 27, 45 27, 45 34 C45 41, 54 47, 54 47 C54 47, 63 41, 63 34 C63 27, 54 27, 54 33 Z" fill="#FF5D8F" />
+            <path d="M16 69 L36 46 L52 60 L68 42 L92 69 Z" fill="#F7B2C8" opacity="0.7" />
+            <text x="54" y="82" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8B264B" font-family="sans-serif">24 DIC · NUESTRO FINAL</text>
+          </g>
+          <rect x="34" y="84" width="192" height="118" rx="22" fill="url(#camBody)" stroke="#8B264B" stroke-width="2.6"/>
+          <rect x="34" y="128" width="192" height="22" fill="#FFF5F8" opacity="0.72" />
+          <rect x="54" y="98" width="34" height="24" rx="6" fill="#FFFDF9" stroke="#8B264B" stroke-width="2"/>
+          <circle cx="71" cy="110" r="6" fill="#A5F3FC" opacity="0.75" />
+          <rect x="172" y="98" width="34" height="24" rx="6" fill="#FFFDF9" stroke="#8B264B" stroke-width="2"/>
+          <circle cx="130" cy="142" r="37" fill="#FFFDF9" stroke="#8B264B" stroke-width="2.5"/>
+          <circle cx="130" cy="142" r="27" fill="#5A2A3E" stroke="#F497B6" stroke-width="3"/>
+          <circle cx="130" cy="142" r="13" fill="#2B121D" />
+          <circle cx="121" cy="133" r="5" fill="#FFFFFF" opacity="0.85" />
+          <circle cx="192" cy="166" r="11" fill="#FFD166" stroke="#8B264B" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    const POKEMON_ART = {
+      togepi: {
+        name: 'Togepi',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png',
+        caption: 'Un huevito lleno de suerte y ternura para empezar diciembre.'
+      },
+      oshawott: {
+        name: 'Oshawott',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/501.png',
+        caption: 'Oshawott te guarda su conchita favorita como símbolo de cariño.'
+      },
+      sylveon: {
+        name: 'Sylveon',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png',
+        caption: 'Sus cintas rosadas representan la armonía y dulzura de estar juntos.'
+      },
+      pichu: {
+        name: 'Pichu',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png',
+        caption: 'Pequeña chispa de alegría que ilumina hasta los días nublados.'
+      },
+      pikachu: {
+        name: 'Pikachu',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png',
+        caption: 'Un abrazo con toda la energía positiva para acompañarte hoy.'
+      },
+      jigglypuff: {
+        name: 'Jigglypuff',
+        url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png',
+        caption: 'Una canción de cuna rosada para que descanses bonito esta noche.'
+      }
+    };
+
+    const GIFTS = [
+      { day: 1, type: 'melody', mood: 'sweet', title: 'Bienvenida a nuestro diciembre', subtitle: 'My Melody · Día 1', message: 'Hoy empieza nuestra cuenta favorita del año. Quiero que cada casilla te recuerde lo especial que eres para mí y lo feliz que me hace compartir este mes contigo.' },
+      { day: 2, type: 'song', artist: 'Omar Courtz', song: 'En La De Ella', note: 'Una melodía suave y envolvente para escuchar con calma y dedicarte un momento tranquilo.', spotifyQuery: 'Omar Courtz En La De Ella' },
+      { day: 3, type: 'coupon', couponId: 'cine-cita', title: 'Vale para ir al cine juntos', badge: 'CUPÓN DULCE DE CINE', detail: 'Válido para una tarde o noche de película con palomitas y tu bebida favorita, elegida por ti.', perk: 'Incluye entrada + combo a elección' },
+      { day: 4, type: 'pokemon', pokemonKey: 'togepi', title: 'Suerte y dulzura con Togepi', message: 'Que este día esté lleno de pequeñas buenas noticias, sonrisas espontáneas y calma en tu corazón.' },
+      { day: 5, type: 'song', artist: 'Álvaro Díaz', song: '1000canciones', note: 'Para poner en modo relax, cerrar los ojos un segundo y disfrutar el ritmo.', spotifyQuery: 'Alvaro Diaz 1000canciones' },
+      { day: 6, type: 'coupon', couponId: 'dulces-antojo', title: 'Vale para comprar tus dulces favoritos', badge: 'CUPÓN ANTOJO AZUCARADO', detail: 'Canjeable por chocolates, gomitas, postres o lo que se te antoje endulzar hoy.', perk: 'Sin regateos · Modo consentida activado' },
+      { day: 7, type: 'melody', mood: 'dreamy', title: 'Rincón pastel de My Melody', subtitle: 'My Melody · Día 7', message: 'Si hoy el día pesa un poquito, respira profundo: aquí tienes un espacio tierno, suave y pensado solo para mimarte.' },
+      { day: 8, type: 'pokemon', pokemonKey: 'oshawott', title: 'Ternura marina con Oshawott', message: 'Un recordatorio juguetón de que siempre quiero estar ahí para sacarte una sonrisa.' },
+      { day: 9, type: 'song', artist: 'Omar Courtz', song: 'Qué Vas A Hacer Hoy?', note: 'Ideal para acompañarte mientras caminas, te arreglas o descansas.', spotifyQuery: 'Omar Courtz Que Vas A Hacer Hoy' },
+      { day: 10, type: 'coupon', couponId: 'postre-tarde', title: 'Vale por café o postre de la tarde', badge: 'CUPÓN MERIENDA BONITA', detail: 'Una pausa dulce para conversar tranquilos y ponernos al día de todo.', perk: 'Cafetería o heladería a tu elección' },
+      { day: 11, type: 'pokemon', pokemonKey: 'sylveon', title: 'Cariño en tonos rosados con Sylveon', message: 'Gracias por cada detalle, por tu forma de ser y por hacer que los días ordinarios se sientan mágicos.' },
+      { day: 12, type: 'melody', mood: 'sweet', title: 'Mitad de camino con My Melody', subtitle: 'My Melody · Día 12', message: 'Ya llegamos a la mitad del calendario y sigo sintiendo la misma ilusión del primer día al pensarte.' },
+      { day: 13, type: 'song', artist: 'Álvaro Díaz', song: 'Yoko', note: 'Una vibra especial para dedicar y guardar en nuestra playlist de diciembre.', spotifyQuery: 'Alvaro Diaz Yoko' },
+      { day: 14, type: 'coupon', couponId: 'pelicula-casa', title: 'Vale por maratón en casa con mantita', badge: 'CUPÓN NOCHE DE MANTA', detail: 'Tú eliges las películas o series, preparamos snacks y nos relajamos sin prisas.', perk: 'Pausa total de rutina' },
+      { day: 15, type: 'pokemon', pokemonKey: 'pichu', title: 'Chispa alegre con Pichu', message: 'Que hoy te sobren motivos para reír y que sientas cerquita todo mi cariño.' },
+      { day: 16, type: 'coupon', couponId: 'desayuno-sorpresa', title: 'Vale por un desayuno o detalle especial', badge: 'CUPÓN MAÑANA BONITA', detail: 'Canjeable por tu desayuno favorito o un detalle rico para empezar la mañana con buen ánimo.', perk: 'Entrega con mucho cariño' },
+      { day: 17, type: 'song', artist: 'Omar Courtz', song: 'Ludacris', note: 'Para subir el ánimo y disfrutar un buen tema juntos.', spotifyQuery: 'Omar Courtz Ludacris' },
+      { day: 18, type: 'pokemon', pokemonKey: 'pikachu', title: 'Energía bonita con Pikachu', message: 'Eres de esas personas que alegran el ambiente sin siquiera intentarlo. ¡Feliz día 18!' },
+      { day: 19, type: 'coupon', couponId: 'paseo-compras', title: 'Vale por paseo y gustito sorpresa', badge: 'CUPÓN PASEO JUNTOS', detail: 'Salimos a pasear sin apuro y te eliges un detalle o gustito que te haga ilusión.', perk: 'Tiempo de calidad garantizado' },
+      { day: 20, type: 'melody', mood: 'dreamy', title: 'Casi en Nochebuena con My Melody', subtitle: 'My Melody · Día 20', message: 'Falta muy poquito para Navidad y me encanta haber recorrido este mes contigo, paso a paso.' },
+      { day: 21, type: 'song', artist: 'Álvaro Díaz', song: 'Mami 100pre', note: 'Un track infaltable para dedicar y cerrar la semana con estilo.', spotifyQuery: 'Alvaro Diaz Mami 100pre' },
+      { day: 22, type: 'coupon', couponId: 'cena-especial', title: 'Vale por una cita o cena especial', badge: 'CUPÓN CITA ROMÁNTICA', detail: 'Reservado para celebrar lo bonito que hemos construido y brindar por lo que viene.', perk: 'Plan especial para los dos' },
+      { day: 23, type: 'pokemon', pokemonKey: 'jigglypuff', title: 'Dulces sueños con Jigglypuff', message: 'Víspera de Nochebuena: que descanses hermoso y despiertes mañana con toda la magia.' },
+      { day: 24, type: 'finale', title: 'Nuestro recuerdo instantáneo de Navidad', subtitle: 'Gran Final · 24 de Diciembre', message: 'Llegamos al día 24. Como una foto instantánea que guarda un instante irrepetible, quiero congelar este diciembre contigo en mi memoria para siempre. ¡Feliz Navidad, mi amor!' }
+    ];
+
+    let state = { openedDays: [], redeemedCoupons: [] };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.openedDays = Array.isArray(parsed.openedDays) ? parsed.openedDays : [];
+          state.redeemedCoupons = Array.isArray(parsed.redeemedCoupons) ? parsed.redeemedCoupons : [];
         }
-        lastRenderedDayKey = dayKey;
+      } catch (e) {
+        state = { openedDays: [], redeemedCoupons: [] };
+      }
+    }
 
-        const noticeBox = document.getElementById("countdown-notice");
-        const headingEl = document.getElementById("countdown-heading");
-        const textEl = document.getElementById("countdown-text");
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
-        if (!dateInfo.nextTarget) {
-          noticeBox.classList.add("hidden");
-          return;
-        }
+    function getDecemberDateInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+      const formattedDate = now.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
 
-        const diffMs = dateInfo.nextTarget.getTime() - now.getTime();
-        if (diffMs <= 0) {
-          renderCalendar();
-          return;
-        }
+      if (month === 11) {
+        const unlockedMax = Math.min(day, 24);
+        const nextTarget = day < 24 ? new Date(year, 11, day + 1, 0, 0, 0) : null;
+        return {
+          isDecember: true,
+          unlockedMax,
+          currentDay: day,
+          dateLabel: capitalizedDate,
+          nextTarget,
+          nextDayNumber: day < 24 ? day + 1 : null
+        };
+      }
 
-        noticeBox.classList.remove("hidden");
-
-        const totalSeconds = Math.floor(diffMs / 1000);
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        const pad = (n) => String(n).padStart(2, "0");
-
-        if (!dateInfo.isDecemberOrLater) {
-          headingEl.textContent = "¡La magia está por comenzar! 🎀✨";
-          const diasStr = days === 1 ? "1 día" : `${days} días`;
-          textEl.textContent = days > 0
-            ? `Faltan ${diasStr}, ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s para abrir el Día 1 💕`
-            : `¡Faltan solo ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s para abrir tu primera sorpresa! 💕`;
-        } else {
-          headingEl.textContent = `Siguiente sorpresa: Día ${dateInfo.nextDayNumber} de Diciembre 🎁`;
-          textEl.textContent = `Se desbloquea en ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s ✨`;
-        }
+      const decFirst = new Date(year, 11, 1, 0, 0, 0);
+      return {
+        isDecember: false,
+        unlockedMax: 0,
+        currentDay: 0,
+        dateLabel: capitalizedDate,
+        nextTarget: decFirst,
+        nextDayNumber: 1
       };
-
-      updateTimer();
-      if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(updateTimer, 1000);
     }
 
-    /**
-     * Renderiza la cuadrícula completa de 24 días
-     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('locked-toast');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-4');
+      }, 2800);
+    }
+
+    function updateCountdown() {
+      const info = getDecemberDateInfo();
+      const box = document.getElementById('countdown-notice');
+      const heading = document.getElementById('countdown-heading');
+      const text = document.getElementById('countdown-text');
+
+      if (!info.nextTarget) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const diffMs = info.nextTarget.getTime() - Date.now();
+      if (diffMs <= 0) {
+        renderCalendar();
+        return;
+      }
+
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+
+      box.classList.remove('hidden');
+      if (!info.isDecember) {
+        heading.textContent = 'Falta muy poco para empezar';
+        const dayPrefix = days > 0 ? `${days} ${days === 1 ? 'día' : 'días'}, ` : '';
+        text.textContent = `${dayPrefix}${pad(hours)}h ${pad(mins)}m ${pad(secs)}s para abrir el Día 1`;
+      } else {
+        heading.textContent = `Próxima casilla · Día ${info.nextDayNumber} de Diciembre`;
+        text.textContent = `Se desbloquea en ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+      }
+    }
+
+    function typeTag(gift) {
+      if (gift.day === 24) return '📸 Día Final';
+      if (gift.type === 'melody') return '🎀 My Melody';
+      if (gift.type === 'pokemon') return '⚡ Pokémon';
+      if (gift.type === 'song') return '🎵 Canción';
+      return '🎟️ Cupón';
+    }
+
     function renderCalendar() {
-      const grid = document.getElementById("calendar-grid");
-      const dateInfo = getEffectiveDateInfo();
+      const info = getDecemberDateInfo();
+      const grid = document.getElementById('calendar-grid');
+      const dateEl = document.getElementById('current-date-display');
+      const progressEl = document.getElementById('progress-display');
 
-      const dateDisplay = document.getElementById("current-date-display");
-      dateDisplay.innerHTML = `<i data-lucide="calendar-heart" class="w-4 h-4 text-pastel-600"></i><span>${dateInfo.displayDate}</span>`;
+      dateEl.textContent = `📅 ${info.dateLabel}`;
+      progressEl.textContent = `💝 ${state.openedDays.length} / 24 abiertas`;
+      grid.innerHTML = '';
 
-      const progressDisplay = document.getElementById("progress-display");
-      progressDisplay.innerHTML = `<i data-lucide="gift" class="w-4 h-4 text-pastel-600"></i><span>${openedDays.size} / 24 abiertas</span>`;
+      GIFTS.forEach((gift) => {
+        const isUnlocked = gift.day <= info.unlockedMax;
+        const isOpened = state.openedDays.includes(gift.day);
+        const isFinale = gift.day === 24;
 
-      grid.innerHTML = "";
-// ... existing code ... -->
-    /**
-     * Muestra la notificación amigable cuando se toca un día futuro
-     */
-    function showLockedToast(dayNum) {
-      const toast = document.getElementById("locked-toast");
-      const toastMessage = document.getElementById("toast-message");
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-label', isUnlocked ? `Abrir día ${gift.day}: ${gift.title}` : `Día ${gift.day} bloqueado`);
 
-      toastMessage.textContent = `¡Aún no es el día ${dayNum} de diciembre! Ten paciencia mi amor 💕`;
+        let extraClasses = isUnlocked
+          ? `door-card unlocked cursor-pointer ${isOpened ? 'opened' : ''}`
+          : 'door-card locked cursor-not-allowed';
 
-      toast.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
-// ... existing code ... -->
-      setTimeout(() => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }, 280);
+        if (isFinale) {
+          extraClasses += ' col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-6 ring-2 ring-amber-300/80';
+        }
+
+        card.className = `${extraClasses} rounded-2xl p-4 text-left flex flex-col justify-between min-h-[124px] relative overflow-hidden`;
+
+        const badgeClass = isFinale
+          ? 'day-badge-gold'
+          : isUnlocked
+            ? 'day-badge'
+            : 'day-badge-locked';
+
+        const statusLabel = !isUnlocked
+          ? '🔒 Bloqueado'
+          : isOpened
+            ? '✨ Abierto'
+            : '🎁 Toca para abrir';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="${badgeClass} w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0">
+              ${gift.day}
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-100/90 text-rose-800 border border-pink-200/80">
+              ${typeTag(gift)}
+            </span>
+          </div>
+
+          <div class="mt-3">
+            <p class="font-semibold text-sm sm:text-base text-rose-950 line-clamp-1">
+              ${isUnlocked ? gift.title : `Sorpresa del Día ${gift.day}`}
+            </p>
+            <p class="text-xs text-rose-700/80 mt-1 flex items-center justify-between">
+              <span>${statusLabel}</span>
+              ${isFinale && isUnlocked ? '<span class="font-semibold text-amber-700">Cámara Instantánea ★</span>' : ''}
+            </p>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (!isUnlocked) {
+            if (!info.isDecember) {
+              showToast('Este calendario se abre a partir del 1 de diciembre 💖');
+            } else {
+              showToast(`Aún no es ${gift.day} de diciembre, ten paciencia mi amor 💕`);
+            }
+            return;
+          }
+
+          if (!state.openedDays.includes(gift.day)) {
+            state.openedDays.push(gift.day);
+            saveState();
+            renderCalendar();
+          }
+          openGiftModal(gift);
+        });
+
+        grid.appendChild(card);
+      });
+
+      updateCountdown();
     }
 
-    /**
-     * ============================================================================
-     * 3. EFECTO SUTIL DE PARTÍCULAS KAWAII FLOTANTES (Corazones, estrellas y copos)
-     * ============================================================================
-     */
+    function openGiftModal(gift) {
+      const modal = document.getElementById('gift-modal');
+      const pill = document.getElementById('modal-day-pill');
+      const category = document.getElementById('modal-category-label');
+      const body = document.getElementById('modal-body');
+
+      pill.textContent = `Día ${gift.day}`;
+      category.textContent = typeTag(gift);
+
+      if (gift.type === 'melody') {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-b from-pink-50 to-rose-50/70 border border-pink-200/80 p-4 text-center">
+            ${myMelodySvg(gift.mood)}
+            <p class="text-xs font-semibold text-pink-600 mt-1">${gift.subtitle}</p>
+            <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 mt-1">${gift.title}</h2>
+          </div>
+          <p class="text-rose-900/90 text-sm sm:text-base leading-relaxed">${gift.message}</p>
+        `;
+      } else if (gift.type === 'pokemon') {
+        const poke = POKEMON_ART[gift.pokemonKey];
+        body.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-b from-pink-50 via-white to-amber-50/70 border border-pink-200/80 p-5 text-center">
+            <img
+              src="${poke.url}"
+              alt="${poke.name}"
+              class="w-40 h-40 object-contain mx-auto drop-shadow-md"
+              onerror="this.style.display='none'; document.getElementById('poke-fallback').classList.remove('hidden');"
+            />
+            <div id="poke-fallback" class="hidden text-5xl py-8">✨</div>
+            <span class="inline-block mt-2 px-3 py-0.5 rounded-full text-xs font-semibold bg-pink-100 text-rose-800">${poke.name}</span>
+            <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 mt-1">${gift.title}</h2>
+            <p class="text-xs text-rose-700/80 mt-1">${poke.caption}</p>
+          </div>
+          <p class="text-rose-900/90 text-sm sm:text-base leading-relaxed">${gift.message}</p>
+        `;
+      } else if (gift.type === 'song') {
+        const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(gift.spotifyQuery)}`;
+        body.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-br from-pink-100/80 via-rose-50 to-white border border-pink-200 p-5 flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-rose-900 via-pink-600 to-amber-200 p-2 shadow-lg vinyl-spin shrink-0 flex items-center justify-center">
+              <div class="w-8 h-8 rounded-full bg-[#FFFDF9] border-2 border-rose-800 flex items-center justify-center text-xs font-bold text-rose-900">♪</div>
+            </div>
+            <div class="text-center sm:text-left">
+              <p class="text-xs font-bold uppercase tracking-wider text-pink-600">${gift.artist}</p>
+              <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950">${gift.song}</h2>
+              <p class="text-xs sm:text-sm text-rose-800/85 mt-1.5 leading-relaxed">${gift.note}</p>
+            </div>
+          </div>
+          <div class="pt-1">
+            <a
+              href="${spotifyUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold text-sm shadow-md transition"
+            >
+              <span>🎧</span>
+              <span>Escuchar "${gift.song}" en Spotify</span>
+            </a>
+          </div>
+        `;
+      } else if (gift.type === 'coupon') {
+        const isRedeemed = state.redeemedCoupons.includes(gift.couponId);
+        body.innerHTML = `
+          <div class="relative rounded-2xl border-2 border-dashed border-pink-300 bg-gradient-to-br from-pink-50/90 via-white to-amber-50/70 p-5 text-center">
+            ${isRedeemed ? '<div class="stamp-redeemed px-3 py-1 rounded-lg text-xs font-extrabold tracking-widest uppercase inline-block mb-2">✓ CANJEADO</div>' : ''}
+            <p class="text-xs font-bold tracking-widest uppercase text-pink-600">${gift.badge}</p>
+            <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 mt-1">${gift.title}</h2>
+            <p class="text-sm text-rose-900/90 mt-2.5 leading-relaxed">${gift.detail}</p>
+            <div class="mt-3 inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs font-semibold">
+              ${gift.perk}
+            </div>
+          </div>
+          <button
+            id="redeem-coupon-btn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl font-semibold text-sm transition cursor-pointer ${
+              isRedeemed
+                ? 'bg-pink-100 text-rose-800 border border-pink-300'
+                : 'bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-md'
+            }"
+          >
+            ${isRedeemed ? 'Cupón ya canjeado · Toca para desmarcar' : '✨ Canjear este cupón'}
+          </button>
+        `;
+
+        const redeemBtn = document.getElementById('redeem-coupon-btn');
+        redeemBtn.addEventListener('click', () => {
+          const idx = state.redeemedCoupons.indexOf(gift.couponId);
+          if (idx === -1) {
+            state.redeemedCoupons.push(gift.couponId);
+          } else {
+            state.redeemedCoupons.splice(idx, 1);
+          }
+          saveState();
+          openGiftModal(gift);
+        });
+      } else if (gift.type === 'finale') {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-gradient-to-b from-amber-50/90 via-pink-50/80 to-white border border-amber-300/80 p-5 text-center">
+            ${instantCameraSvg()}
+            <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mt-1">${gift.subtitle}</p>
+            <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 mt-1">${gift.title}</h2>
+          </div>
+          <p class="text-rose-950 text-sm sm:text-base leading-relaxed font-medium">${gift.message}</p>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGiftModal() {
+      const modal = document.getElementById('gift-modal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+    }
+
     function initKawaiiParticles() {
-// ... existing code ... -->
+      const container = document.getElementById('kawaii-particles-container');
+      const glyphs = ['💗', '🌸', '✨', '🌷', '💕'];
+      const count = 18;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'kawaii-particle';
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = `${(i * 5.6 + (i % 3) * 1.7) % 98}%`;
+        el.style.fontSize = `${12 + (i % 4) * 3}px`;
+        el.style.animationDuration = `${10 + (i % 5) * 2.5}s`;
+        el.style.animationDelay = `${-(i * 1.3)}s`;
+        container.appendChild(el);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initKawaiiParticles();
+      renderCalendar();
+      setInterval(updateCountdown, 1000);
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeGiftModal);
+      document.getElementById('gift-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'gift-modal') closeGiftModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeGiftModal();
+      });
+    });
+  </script>
+</body>
+</html>
