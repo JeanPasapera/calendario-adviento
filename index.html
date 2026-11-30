@@ -1,0 +1,185 @@
+<!-- ... existing code ... -->
+  <!-- Lienzo para partículas flotantes (corazones, estrellitas y copos pastel) -->
+  <canvas id="kawaii-particles"></canvas>
+
+  <!-- Contenedor Principal -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+<!-- ... existing code ... -->
+      <!-- Mensaje especial con contador regresivo en tiempo real -->
+      <div id="countdown-notice" class="mt-5 p-4 rounded-2xl bg-white/90 border-2 border-pastel-400/70 text-pastel-900 text-sm max-w-lg mx-auto shadow-md backdrop-blur-sm">
+        <p id="countdown-heading" class="font-serif text-base text-pastel-700 font-bold mb-1">¡La magia está por comenzar! 🎀✨</p>
+        <p id="countdown-text" class="text-pastel-800 text-xs sm:text-sm font-semibold tracking-wide"></p>
+      </div>
+    </header>
+<!-- ... existing code ... -->
+    <!-- Pie de página romántico (Producción limpia sin controles de prueba) -->
+    <footer class="mt-14 pt-8 border-t border-pastel-400/40 text-center text-pastel-800/75 text-xs space-y-2">
+      <p class="font-serif italic text-base sm:text-lg text-pastel-800">
+        Hecho con todo mi corazón para la niña más linda 💕
+      </p>
+      <p class="text-[11px] font-medium text-pastel-700/70">
+        24 días • 24 sorpresas • Nuestro diciembre juntos ✨
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toast / Notificación amigable para casillas bloqueadas -->
+<!-- ... existing code ... -->
+    // Estado de la aplicación
+    let openedDays = new Set();
+    let redeemedCoupons = new Set();
+    let toastTimeout = null;
+    let countdownInterval = null;
+    let lastRenderedDayKey = "";
+
+    /**
+     * Inicialización al cargar la página
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStorageData();
+      renderCalendar();
+      startRealtimeCountdown();
+      initKawaiiParticles();
+      lucide.createIcons();
+    });
+// ... existing code ... -->
+    /**
+     * Obtiene el estado temporal real del dispositivo
+     */
+    function getEffectiveDateInfo() {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const month = now.getMonth(); // 11 = Diciembre
+      const day = now.getDate();
+
+      const opcionesFecha = { day: 'numeric', month: 'long' };
+      const fechaTexto = now.toLocaleDateString('es-ES', opcionesFecha);
+
+      if (month === 11) {
+        const maxDay = Math.min(day, 24);
+        // Calcular próximo desbloqueo si aún no llegamos al 24
+        let nextTarget = null;
+        let nextDayNumber = null;
+        if (day < 24) {
+          nextDayNumber = day + 1;
+          nextTarget = new Date(currentYear, 11, nextDayNumber, 0, 0, 0, 0);
+        }
+
+        return {
+          isDecemberOrLater: true,
+          maxUnlockedDay: maxDay,
+          todayDay: day <= 24 ? day : 0,
+          nextTarget,
+          nextDayNumber,
+          displayDate: `Hoy es ${fechaTexto}`
+        };
+      } else {
+        // Si es antes de diciembre (ej. noviembre), apuntar al 1 de diciembre de este año
+        const dec1 = new Date(currentYear, 11, 1, 0, 0, 0, 0);
+        return {
+          isDecemberOrLater: false,
+          maxUnlockedDay: 0,
+          todayDay: 0,
+          nextTarget: dec1,
+          nextDayNumber: 1,
+          displayDate: `Hoy es ${fechaTexto}`
+        };
+      }
+    }
+
+    /**
+     * Actualiza el contador regresivo segundo a segundo hacia el 1 de diciembre o la siguiente casilla
+     */
+    function startRealtimeCountdown() {
+      const updateTimer = () => {
+        const now = new Date();
+        const dateInfo = getEffectiveDateInfo();
+        const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+
+        // Si cambió el día mientras la página estaba abierta (ej. medianoche), volver a renderizar el tablero
+        if (lastRenderedDayKey && lastRenderedDayKey !== dayKey) {
+          renderCalendar();
+        }
+        lastRenderedDayKey = dayKey;
+
+        const noticeBox = document.getElementById("countdown-notice");
+        const headingEl = document.getElementById("countdown-heading");
+        const textEl = document.getElementById("countdown-text");
+
+        if (!dateInfo.nextTarget) {
+          noticeBox.classList.add("hidden");
+          return;
+        }
+
+        const diffMs = dateInfo.nextTarget.getTime() - now.getTime();
+        if (diffMs <= 0) {
+          renderCalendar();
+          return;
+        }
+
+        noticeBox.classList.remove("hidden");
+
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        const pad = (n) => String(n).padStart(2, "0");
+
+        if (!dateInfo.isDecemberOrLater) {
+          headingEl.textContent = "¡La magia está por comenzar! 🎀✨";
+          const diasStr = days === 1 ? "1 día" : `${days} días`;
+          textEl.textContent = days > 0
+            ? `Faltan ${diasStr}, ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s para abrir el Día 1 💕`
+            : `¡Faltan solo ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s para abrir tu primera sorpresa! 💕`;
+        } else {
+          headingEl.textContent = `Siguiente sorpresa: Día ${dateInfo.nextDayNumber} de Diciembre 🎁`;
+          textEl.textContent = `Se desbloquea en ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s ✨`;
+        }
+      };
+
+      updateTimer();
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(updateTimer, 1000);
+    }
+
+    /**
+     * Renderiza la cuadrícula completa de 24 días
+     */
+    function renderCalendar() {
+      const grid = document.getElementById("calendar-grid");
+      const dateInfo = getEffectiveDateInfo();
+
+      const dateDisplay = document.getElementById("current-date-display");
+      dateDisplay.innerHTML = `<i data-lucide="calendar-heart" class="w-4 h-4 text-pastel-600"></i><span>${dateInfo.displayDate}</span>`;
+
+      const progressDisplay = document.getElementById("progress-display");
+      progressDisplay.innerHTML = `<i data-lucide="gift" class="w-4 h-4 text-pastel-600"></i><span>${openedDays.size} / 24 abiertas</span>`;
+
+      grid.innerHTML = "";
+// ... existing code ... -->
+    /**
+     * Muestra la notificación amigable cuando se toca un día futuro
+     */
+    function showLockedToast(dayNum) {
+      const toast = document.getElementById("locked-toast");
+      const toastMessage = document.getElementById("toast-message");
+
+      toastMessage.textContent = `¡Aún no es el día ${dayNum} de diciembre! Ten paciencia mi amor 💕`;
+
+      toast.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
+// ... existing code ... -->
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }, 280);
+    }
+
+    /**
+     * ============================================================================
+     * 3. EFECTO SUTIL DE PARTÍCULAS KAWAII FLOTANTES (Corazones, estrellas y copos)
+     * ============================================================================
+     */
+    function initKawaiiParticles() {
+// ... existing code ... -->
