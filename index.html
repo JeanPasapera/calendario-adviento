@@ -200,42 +200,6 @@
   <script>
     const STORAGE_KEY = 'adviento_pastel_kawaii_v1';
 
-    function myMelodySvg(mood = 'sweet') {
-      const blushColor = '#FF85A8';
-      const hoodColor = mood === 'dreamy' ? '#F8BBD0' : '#FFC2D4';
-      const hoodShadow = '#F29BB7';
-      return `
-        <svg viewBox="0 0 220 190" class="w-44 h-40 mx-auto drop-shadow-sm" role="img" aria-label="Ilustración tierna estilo My Melody">
-          <defs>
-            <linearGradient id="melodyHood" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="${hoodColor}" />
-              <stop offset="100%" stop-color="${hoodShadow}" />
-            </linearGradient>
-          </defs>
-          <ellipse cx="110" cy="176" rx="66" ry="9" fill="rgba(224,87,128,0.16)" />
-          <path d="M58 68 C42 20, 74 8, 82 54" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M162 68 C178 20, 146 8, 138 54" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M54 96 C54 52, 166 52, 166 96 C166 134, 144 152, 110 152 C76 152, 54 134, 54 96 Z" fill="url(#melodyHood)" stroke="#8B3A56" stroke-width="2.5"/>
-          <ellipse cx="110" cy="106" rx="44" ry="34" fill="#FFFDF9" stroke="#8B3A56" stroke-width="2"/>
-          <circle cx="93" cy="104" r="4.5" fill="#4A192C" />
-          <circle cx="127" cy="104" r="4.5" fill="#4A192C" />
-          <circle cx="91.5" cy="102.5" r="1.5" fill="#FFFFFF" />
-          <circle cx="125.5" cy="102.5" r="1.5" fill="#FFFFFF" />
-          <ellipse cx="79" cy="112" rx="6.5" ry="4" fill="${blushColor}" opacity="0.65" />
-          <ellipse cx="141" cy="112" rx="6.5" ry="4" fill="${blushColor}" opacity="0.65" />
-          <ellipse cx="110" cy="109" rx="4" ry="2.8" fill="#F48FB1" />
-          <path d="M104 115 Q110 120 116 115" fill="none" stroke="#4A192C" stroke-width="2.2" stroke-linecap="round"/>
-          <g transform="translate(142, 62)">
-            <ellipse cx="-8" cy="0" rx="8" ry="5.5" transform="rotate(-18 -8 0)" fill="#FF6B9D" stroke="#8B3A56" stroke-width="1.8"/>
-            <ellipse cx="8" cy="0" rx="8" ry="5.5" transform="rotate(18 8 0)" fill="#FF6B9D" stroke="#8B3A56" stroke-width="1.8"/>
-            <circle cx="0" cy="0" r="4.2" fill="#FFD166" stroke="#8B3A56" stroke-width="1.8"/>
-          </g>
-          <path d="M36 42 L38.5 47.5 L44 50 L38.5 52.5 L36 58 L33.5 52.5 L28 50 L33.5 47.5 Z" fill="#F59E0B" opacity="0.85"/>
-          <path d="M184 124 C184 120, 178 120, 178 125 C178 129, 184 133, 184 133 C184 133, 190 129, 190 125 C190 120, 184 120, 184 124 Z" fill="#FF70A6"/>
-        </svg>
-      `;
-    }
-
     function instantCameraSvg() {
       return `
         <svg viewBox="0 0 260 225" class="w-56 h-48 mx-auto drop-shadow-md" role="img" aria-label="Cámara instantánea rosa pastel con fotografía navideña">
@@ -275,66 +239,94 @@
       togepi: {
         name: 'Togepi',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png',
-        caption: 'Un huevito lleno de suerte y ternura para empezar diciembre.'
+        caption: 'Un latido tierno que me recuerda lo bonito que es amarte cada día.'
       },
       oshawott: {
         name: 'Oshawott',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/501.png',
-        caption: 'Oshawott te guarda su conchita favorita como símbolo de cariño.'
+        caption: 'Guardando contigo los detalles más dulces de este mes.'
       },
       sylveon: {
         name: 'Sylveon',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png',
-        caption: 'Sus cintas rosadas representan la armonía y dulzura de estar juntos.'
+        caption: 'Lazos suaves que unen mi corazón al tuyo en cada instante.'
       },
       pichu: {
         name: 'Pichu',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png',
-        caption: 'Pequeña chispa de alegría que ilumina hasta los días nublados.'
+        caption: 'Pequeñas chispas de ilusión que nacen cada vez que pienso en ti.'
       },
       pikachu: {
         name: 'Pikachu',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png',
-        caption: 'Un abrazo con toda la energía positiva para acompañarte hoy.'
+        caption: 'Una sonrisa tuya basta para llenar de luz todo mi día.'
       },
       jigglypuff: {
         name: 'Jigglypuff',
         url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png',
-        caption: 'Una canción de cuna rosada para que descanses bonito esta noche.'
+        caption: 'Un susurro dulce para desearte las noches más tranquilas.'
       }
     };
 
     const GIFTS = [
-      { day: 1, type: 'melody', mood: 'sweet', title: 'Bienvenida a nuestro diciembre', subtitle: 'My Melody · Día 1', message: 'Hoy empieza nuestra cuenta favorita del año. Quiero que cada casilla te recuerde lo especial que eres para mí y lo feliz que me hace compartir este mes contigo.' },
-      { day: 2, type: 'song', artist: 'Omar Courtz', song: 'En La De Ella', note: 'Una melodía suave y envolvente para escuchar con calma y dedicarte un momento tranquilo.', spotifyQuery: 'Omar Courtz En La De Ella' },
+      { day: 1, type: 'melody', imageUrl: './assets/my-melody-1.gif', title: 'Bienvenida a nuestro diciembre', subtitle: 'My Melody · Día 1', message: 'Hoy empieza nuestra cuenta favorita del año. Quiero que cada casilla te recuerde lo especial que eres para mí y lo feliz que me hace compartir este mes contigo.' },
+      { day: 2, type: 'song', title: 'Reina Pepiada', artist: 'Álvaro Díaz', song: 'Reina Pepiada', note: 'Celebra la complicidad, la admiración y el cariño genuino hacia una pareja estable.', spotifyQuery: 'Alvaro Diaz Reina Pepiada' },
       { day: 3, type: 'coupon', couponId: 'cine-cita', title: 'Vale para ir al cine juntos', badge: 'CUPÓN DULCE DE CINE', detail: 'Válido para una tarde o noche de película con palomitas y tu bebida favorita, elegida por ti.', perk: 'Incluye entrada + combo a elección' },
-      { day: 4, type: 'pokemon', pokemonKey: 'togepi', title: 'Suerte y dulzura con Togepi', message: 'Que este día esté lleno de pequeñas buenas noticias, sonrisas espontáneas y calma en tu corazón.' },
-      { day: 5, type: 'song', artist: 'Álvaro Díaz', song: '1000canciones', note: 'Para poner en modo relax, cerrar los ojos un segundo y disfrutar el ritmo.', spotifyQuery: 'Alvaro Diaz 1000canciones' },
+      { day: 4, type: 'pokemon', pokemonKey: 'togepi', title: 'Nuestro comienzo de ilusión', message: 'Tenerte en mi vida es el mejor regalo que pude pedir; ojalá hoy sientas lo mucho que te quiero y lo importante que eres para mí.' },
+      { day: 5, type: 'song', title: 'WO OH OH', artist: 'Omar Courtz · ROA', song: 'WO OH OH', note: 'Destaca por su letra romántica y dedicada, con frases como "tú hueles al amor de mi vida".', spotifyQuery: 'Omar Courtz ROA WO OH OH' },
       { day: 6, type: 'coupon', couponId: 'dulces-antojo', title: 'Vale para comprar tus dulces favoritos', badge: 'CUPÓN ANTOJO AZUCARADO', detail: 'Canjeable por chocolates, gomitas, postres o lo que se te antoje endulzar hoy.', perk: 'Sin regateos · Modo consentida activado' },
-      { day: 7, type: 'melody', mood: 'dreamy', title: 'Rincón pastel de My Melody', subtitle: 'My Melody · Día 7', message: 'Si hoy el día pesa un poquito, respira profundo: aquí tienes un espacio tierno, suave y pensado solo para mimarte.' },
-      { day: 8, type: 'pokemon', pokemonKey: 'oshawott', title: 'Ternura marina con Oshawott', message: 'Un recordatorio juguetón de que siempre quiero estar ahí para sacarte una sonrisa.' },
-      { day: 9, type: 'song', artist: 'Omar Courtz', song: 'Qué Vas A Hacer Hoy?', note: 'Ideal para acompañarte mientras caminas, te arreglas o descansas.', spotifyQuery: 'Omar Courtz Que Vas A Hacer Hoy' },
+      { day: 7, type: 'melody', imageUrl: './assets/my-melody-7.gif', title: 'Rincón pastel de My Melody', subtitle: 'My Melody · Día 7', message: 'Si hoy el día pesa un poquito, respira profundo: aquí tienes un espacio tierno, suave y pensado solo para mimarte.' },
+      { day: 8, type: 'pokemon', pokemonKey: 'oshawott', title: 'Cariño que se queda cerquita', message: 'Me encanta la paz que me da hablarte y la alegría de imaginarnos compartiendo mil momentos más.' },
+      { day: 9, type: 'song', title: 'Yoko', artist: 'Álvaro Díaz', song: 'Yoko', note: 'Expresa un amor intenso, leal y duradero, ideal para reafirmar un compromiso fuerte.', spotifyQuery: 'Alvaro Diaz Yoko' },
       { day: 10, type: 'coupon', couponId: 'postre-tarde', title: 'Vale por café o postre de la tarde', badge: 'CUPÓN MERIENDA BONITA', detail: 'Una pausa dulce para conversar tranquilos y ponernos al día de todo.', perk: 'Cafetería o heladería a tu elección' },
-      { day: 11, type: 'pokemon', pokemonKey: 'sylveon', title: 'Cariño en tonos rosados con Sylveon', message: 'Gracias por cada detalle, por tu forma de ser y por hacer que los días ordinarios se sientan mágicos.' },
-      { day: 12, type: 'melody', mood: 'sweet', title: 'Mitad de camino con My Melody', subtitle: 'My Melody · Día 12', message: 'Ya llegamos a la mitad del calendario y sigo sintiendo la misma ilusión del primer día al pensarte.' },
-      { day: 13, type: 'song', artist: 'Álvaro Díaz', song: 'Yoko', note: 'Una vibra especial para dedicar y guardar en nuestra playlist de diciembre.', spotifyQuery: 'Alvaro Diaz Yoko' },
+      { day: 11, type: 'pokemon', pokemonKey: 'sylveon', title: 'Ternura que nos acompaña', message: 'Gracias por hacerme sentir tan afortunado con tu forma de amar, de escuchar y de estar presente.' },
+      { day: 12, type: 'melody', imageUrl: './assets/my-melody-12.gif', title: 'Mitad de camino con My Melody', subtitle: 'My Melody · Día 12', message: 'Ya llegamos a la mitad del calendario y sigo sintiendo la misma ilusión del primer día al pensarte.' },
+      { day: 13, type: 'song', title: 'Goddess', artist: 'Omar Courtz', song: 'Goddess', note: 'Elogia la belleza y el encanto de su pareja colocándola en un pedestal.', spotifyQuery: 'Omar Courtz Goddess' },
       { day: 14, type: 'coupon', couponId: 'pelicula-casa', title: 'Vale por maratón en casa con mantita', badge: 'CUPÓN NOCHE DE MANTA', detail: 'Tú eliges las películas o series, preparamos snacks y nos relajamos sin prisas.', perk: 'Pausa total de rutina' },
-      { day: 15, type: 'pokemon', pokemonKey: 'pichu', title: 'Chispa alegre con Pichu', message: 'Que hoy te sobren motivos para reír y que sientas cerquita todo mi cariño.' },
+      { day: 15, type: 'pokemon', pokemonKey: 'pichu', title: 'Latidos llenos de alegría', message: 'Cada día a tu lado me confirma que elegirnos fue la mejor decisión; te adoro más de lo que digo.' },
       { day: 16, type: 'coupon', couponId: 'desayuno-sorpresa', title: 'Vale por un desayuno o detalle especial', badge: 'CUPÓN MAÑANA BONITA', detail: 'Canjeable por tu desayuno favorito o un detalle rico para empezar la mañana con buen ánimo.', perk: 'Entrega con mucho cariño' },
-      { day: 17, type: 'song', artist: 'Omar Courtz', song: 'Ludacris', note: 'Para subir el ánimo y disfrutar un buen tema juntos.', spotifyQuery: 'Omar Courtz Ludacris' },
-      { day: 18, type: 'pokemon', pokemonKey: 'pikachu', title: 'Energía bonita con Pikachu', message: 'Eres de esas personas que alegran el ambiente sin siquiera intentarlo. ¡Feliz día 18!' },
+      { day: 17, type: 'song', title: 'Confía', artist: 'Álvaro Díaz', song: 'Confía', note: 'Transmite seguridad emocional y apoyo incondicional dentro de la relación.', spotifyQuery: 'Alvaro Diaz Confia' },
+      { day: 18, type: 'pokemon', pokemonKey: 'pikachu', title: 'Luz en nuestro mes juntos', message: 'Eres mi lugar favorito para volver cuando el día se complica; gracias por ser tan tú, mi amor.' },
       { day: 19, type: 'coupon', couponId: 'paseo-compras', title: 'Vale por paseo y gustito sorpresa', badge: 'CUPÓN PASEO JUNTOS', detail: 'Salimos a pasear sin apuro y te eliges un detalle o gustito que te haga ilusión.', perk: 'Tiempo de calidad garantizado' },
-      { day: 20, type: 'melody', mood: 'dreamy', title: 'Casi en Nochebuena con My Melody', subtitle: 'My Melody · Día 20', message: 'Falta muy poquito para Navidad y me encanta haber recorrido este mes contigo, paso a paso.' },
-      { day: 21, type: 'song', artist: 'Álvaro Díaz', song: 'Mami 100pre', note: 'Un track infaltable para dedicar y cerrar la semana con estilo.', spotifyQuery: 'Alvaro Diaz Mami 100pre' },
-      { day: 22, type: 'coupon', couponId: 'cena-especial', title: 'Vale por una cita o cena especial', badge: 'CUPÓN CITA ROMÁNTICA', detail: 'Reservado para celebrar lo bonito que hemos construido y brindar por lo que viene.', perk: 'Plan especial para los dos' },
-      { day: 23, type: 'pokemon', pokemonKey: 'jigglypuff', title: 'Dulces sueños con Jigglypuff', message: 'Víspera de Nochebuena: que descanses hermoso y despiertes mañana con toda la magia.' },
+      { day: 20, type: 'melody', imageUrl: './assets/my-melody-20.gif', title: 'Casi en Nochebuena con My Melody', subtitle: 'My Melody · Día 20', message: 'Falta muy poquito para Navidad y me encanta haber recorrido este mes contigo, paso a paso.' },
+      { day: 21, type: 'song', title: 'Lakenoshi', artist: 'Omar Courtz', song: 'Lakenoshi', note: 'Combina un ritmo suave con una vibra íntima de conexión mutua y atracción.', spotifyQuery: 'Omar Courtz Lakenoshi' },
+      {
+        day: 22,
+        type: 'song',
+        title: 'Mantecado de Coco',
+        artist: 'Álvaro Díaz',
+        song: 'Mantecado de Coco',
+        note: 'Mantiene un tono dulce y directo centrado en disfrutar la compañía de esa persona especial.',
+        spotifyQuery: 'Alvaro Diaz Mantecado de Coco',
+        letter: {
+          greeting: 'Mi amor bonito,',
+          body: 'Cada canción que elegí para este calendario tiene un significado especial porque me recuerda algo que siento por ti: la complicidad, la admiración, el cariño constante, las ganas de cuidarte y esa dulzura que aparece cuando estamos juntos. Aunque cada tema tiene su propio ritmo y su propia historia, todos se parecen en lo más importante: hablan de elegirnos, de estar presentes y de disfrutar lo bonito de lo que tenemos. Gracias por hacer que cada día contigo sepa tan dulce.',
+          signOff: 'Con todo mi corazón, siempre para ti.'
+        }
+      },
+      { day: 23, type: 'coupon', couponId: 'cena-especial', title: 'Vale por una cita o cena especial', badge: 'CUPÓN CITA ROMÁNTICA', detail: 'Reservado para celebrar lo bonito que hemos construido y brindar por lo que viene.', perk: 'Plan especial para los dos' },
       { day: 24, type: 'finale', title: 'Nuestro recuerdo instantáneo de Navidad', subtitle: 'Gran Final · 24 de Diciembre', message: 'Llegamos al día 24. Como una foto instantánea que guarda un instante irrepetible, quiero congelar este diciembre contigo en mi memoria para siempre. ¡Feliz Navidad, mi amor!' }
     ];
 
     let state = { openedDays: [], redeemedCoupons: [] };
 
+    function getPreviewMaxDay() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('preview') ?? params.get('day');
+      if (raw === null) return null;
+      const num = Number.parseInt(raw, 10);
+      if (Number.isNaN(num)) return null;
+      return Math.min(Math.max(num, 0), 24);
+    }
+
     function loadState() {
       try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('reset') === '1') {
+          localStorage.removeItem(STORAGE_KEY);
+          state = { openedDays: [], redeemedCoupons: [] };
+          return;
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -364,12 +356,26 @@
         year: 'numeric'
       });
       const capitalizedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+      const previewMax = getPreviewMaxDay();
+
+      if (previewMax !== null) {
+        return {
+          isDecember: true,
+          isPreview: true,
+          unlockedMax: previewMax,
+          currentDay: previewMax,
+          dateLabel: `${capitalizedDate} · Vista previa hasta Día ${previewMax}`,
+          nextTarget: null,
+          nextDayNumber: null
+        };
+      }
 
       if (month === 11) {
         const unlockedMax = Math.min(day, 24);
         const nextTarget = day < 24 ? new Date(year, 11, day + 1, 0, 0, 0) : null;
         return {
           isDecember: true,
+          isPreview: false,
           unlockedMax,
           currentDay: day,
           dateLabel: capitalizedDate,
@@ -381,6 +387,7 @@
       const decFirst = new Date(year, 11, 1, 0, 0, 0);
       return {
         isDecember: false,
+        isPreview: false,
         unlockedMax: 0,
         currentDay: 0,
         dateLabel: capitalizedDate,
@@ -409,7 +416,7 @@
       const heading = document.getElementById('countdown-heading');
       const text = document.getElementById('countdown-text');
 
-      if (!info.nextTarget) {
+      if (info.isPreview || !info.nextTarget) {
         box.classList.add('hidden');
         return;
       }
@@ -460,10 +467,11 @@
         const isUnlocked = gift.day <= info.unlockedMax;
         const isOpened = state.openedDays.includes(gift.day);
         const isFinale = gift.day === 24;
+        const displayTitle = gift.type === 'song' ? `${gift.song}` : gift.title;
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.setAttribute('aria-label', isUnlocked ? `Abrir día ${gift.day}: ${gift.title}` : `Día ${gift.day} bloqueado`);
+        card.setAttribute('aria-label', isUnlocked ? `Abrir día ${gift.day}: ${displayTitle}` : `Día ${gift.day} bloqueado`);
 
         let extraClasses = isUnlocked
           ? `door-card unlocked cursor-pointer ${isOpened ? 'opened' : ''}`
@@ -499,7 +507,7 @@
 
           <div class="mt-3">
             <p class="font-semibold text-sm sm:text-base text-rose-950 line-clamp-1">
-              ${isUnlocked ? gift.title : `Sorpresa del Día ${gift.day}`}
+              ${isUnlocked ? displayTitle : `Sorpresa del Día ${gift.day}`}
             </p>
             <p class="text-xs text-rose-700/80 mt-1 flex items-center justify-between">
               <span>${statusLabel}</span>
@@ -544,8 +552,16 @@
       if (gift.type === 'melody') {
         body.innerHTML = `
           <div class="rounded-2xl bg-gradient-to-b from-pink-50 to-rose-50/70 border border-pink-200/80 p-4 text-center">
-            ${myMelodySvg(gift.mood)}
-            <p class="text-xs font-semibold text-pink-600 mt-1">${gift.subtitle}</p>
+            <img
+              src="${gift.imageUrl}"
+              alt="${gift.title}"
+              class="w-48 h-48 object-cover rounded-2xl mx-auto shadow-sm border border-pink-200/70"
+              onerror="this.style.display='none'; document.getElementById('melody-fallback-${gift.day}').classList.remove('hidden');"
+            />
+            <div id="melody-fallback-${gift.day}" class="hidden rounded-xl bg-pink-100/70 border border-dashed border-pink-300 px-4 py-5 text-xs text-rose-800 mt-2">
+              Guarda tu GIF en <code class="font-semibold">${gift.imageUrl.replace('./', 'C:\\Users\\User\\Downloads\\').replace(/\//g, '\\')}</code> para verlo aquí.
+            </div>
+            <p class="text-xs font-semibold text-pink-600 mt-2">${gift.subtitle}</p>
             <h2 id="modal-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-rose-950 mt-1">${gift.title}</h2>
           </div>
           <p class="text-rose-900/90 text-sm sm:text-base leading-relaxed">${gift.message}</p>
@@ -569,6 +585,26 @@
         `;
       } else if (gift.type === 'song') {
         const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(gift.spotifyQuery)}`;
+        const letterHtml = gift.letter ? `
+          <div class="pt-1">
+            <button
+              id="toggle-letter-btn"
+              type="button"
+              aria-expanded="false"
+              class="w-full py-2.5 px-4 rounded-xl bg-pink-100/90 hover:bg-pink-200/80 text-rose-900 border border-pink-300/80 font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <span>💌</span>
+              <span id="toggle-letter-label">Leer carta romántica</span>
+            </button>
+
+            <div id="romantic-letter-panel" class="hidden mt-3 rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-pink-50/70 to-amber-50/50 border border-pink-200/90 p-5 shadow-inner space-y-3">
+              <p class="font-serif-display italic text-xl font-semibold text-rose-900">${gift.letter.greeting}</p>
+              <p class="text-sm text-rose-950/90 leading-relaxed">${gift.letter.body}</p>
+              <p class="font-serif-display italic text-lg font-semibold text-rose-800 text-right">${gift.letter.signOff}</p>
+            </div>
+          </div>
+        ` : '';
+
         body.innerHTML = `
           <div class="rounded-2xl bg-gradient-to-br from-pink-100/80 via-rose-50 to-white border border-pink-200 p-5 flex flex-col sm:flex-row items-center gap-5">
             <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-rose-900 via-pink-600 to-amber-200 p-2 shadow-lg vinyl-spin shrink-0 flex items-center justify-center">
@@ -580,6 +616,7 @@
               <p class="text-xs sm:text-sm text-rose-800/85 mt-1.5 leading-relaxed">${gift.note}</p>
             </div>
           </div>
+          ${letterHtml}
           <div class="pt-1">
             <a
               href="${spotifyUrl}"
@@ -592,6 +629,18 @@
             </a>
           </div>
         `;
+
+        if (gift.letter) {
+          const toggleBtn = document.getElementById('toggle-letter-btn');
+          const toggleLabel = document.getElementById('toggle-letter-label');
+          const letterPanel = document.getElementById('romantic-letter-panel');
+          toggleBtn.addEventListener('click', () => {
+            const isHidden = letterPanel.classList.contains('hidden');
+            letterPanel.classList.toggle('hidden', !isHidden);
+            toggleBtn.setAttribute('aria-expanded', String(isHidden));
+            toggleLabel.textContent = isHidden ? 'Ocultar carta romántica' : 'Leer carta romántica';
+          });
+        }
       } else if (gift.type === 'coupon') {
         const isRedeemed = state.redeemedCoupons.includes(gift.couponId);
         body.innerHTML = `
